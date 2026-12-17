@@ -5,7 +5,7 @@ Vessel risk scoring for a fictional maritime risk-intelligence team.
 | Service | Stack | What it does |
 |---|---|---|
 | `services/risk-api` | Python 3.12+, FastAPI, SQLAlchemy 2, Postgres | Stores vessels and their history; scores a vessel from flag state, age, detentions, port calls and sanctions hits |
-| `services/ais-ingest` | .NET 8 worker | Reads AIS messages from a queue and writes port-call records (not built yet) |
+| `services/ais-ingest` | .NET 8 worker | Reads AIS position reports, detects port calls and posts them to risk-api |
 
 Reference data (flag lists, high-risk ports) is illustrative, not a copy of any
 authority's published list.
@@ -42,5 +42,7 @@ over, or any active sanctions listing).
 
 The rules live in `src/risk_api/rules/` as pure functions of a snapshot and an
 `as_of` date, so the same inputs always give the same score.
+
+See `services/ais-ingest/README.md` for the worker.
 
 Decisions are recorded in `docs/adr/`.

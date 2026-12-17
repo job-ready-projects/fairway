@@ -51,3 +51,16 @@ jobs:
           python-version: "3.12"
       - run: uv sync --locked
       - run: uv run pytest -q
+
+  ais-ingest:
+    name: ais-ingest (build and test)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/ais-ingest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: services/ais-ingest/global.json
+      - run: dotnet test
