@@ -1,6 +1,59 @@
 {
   "components": {
     "schemas": {
+      "BatchScoreIn": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "imos": {
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Imos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "imos"
+        ],
+        "title": "BatchScoreIn",
+        "type": "object"
+      },
+      "BatchScoreOut": {
+        "properties": {
+          "not_found": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Not Found",
+            "type": "array"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/RiskScoreOut"
+            },
+            "title": "Scores",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scores",
+          "not_found"
+        ],
+        "title": "BatchScoreOut",
+        "type": "object"
+      },
       "DetentionIn": {
         "properties": {
           "detained_on": {
@@ -510,6 +563,48 @@
         "summary": "Read Flag",
         "tags": [
           "reference"
+        ]
+      }
+    },
+    "/risk-scores/batch": {
+      "post": {
+        "description": "Score many vessels in one call. Results keep the order of the request.",
+        "operationId": "batch_risk_scores_risk_scores_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchScoreIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchScoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Batch Risk Scores",
+        "tags": [
+          "risk"
         ]
       }
     },
