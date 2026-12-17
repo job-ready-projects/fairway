@@ -871,7 +871,7 @@
     },
     "/stats/bands": {
       "get": {
-        "description": "How many vessels fall in each risk band.",
+        "description": "How many vessels fall in each risk band. Every band is present, lowest first.",
         "operationId": "band_counts_stats_bands_get",
         "parameters": [
           {
