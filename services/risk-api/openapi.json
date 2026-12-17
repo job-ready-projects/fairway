@@ -363,6 +363,29 @@
         "title": "SanctionsHitOut",
         "type": "object"
       },
+      "ScorePoint": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "band": {
+            "$ref": "#/components/schemas/RiskBand"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "as_of",
+          "score",
+          "band"
+        ],
+        "title": "ScorePoint",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1259,6 +1282,77 @@
           }
         },
         "summary": "Read Risk Score",
+        "tags": [
+          "risk"
+        ]
+      }
+    },
+    "/vessels/{imo}/risk-score/history": {
+      "get": {
+        "description": "The vessel's score at each month end in the period, oldest first.",
+        "operationId": "read_risk_score_history_vessels__imo__risk_score_history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "imo",
+            "required": true,
+            "schema": {
+              "title": "Imo",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "First day of the period (inclusive)",
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "description": "First day of the period (inclusive)",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last day of the period (inclusive)",
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "description": "Last day of the period (inclusive)",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScorePoint"
+                  },
+                  "title": "Response Read Risk Score History Vessels  Imo  Risk Score History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Risk Score History",
         "tags": [
           "risk"
         ]
