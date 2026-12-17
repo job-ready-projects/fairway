@@ -21,17 +21,24 @@ public sealed class PortCatalog(IReadOnlyList<Port> ports)
 
     public IReadOnlyList<Port> Ports { get; } = ports;
 
-    /// <summary>The port whose geofence contains the point, if any.</summary>
+    /// <summary>
+    /// The nearest port whose geofence contains the point, if any. Geofences of
+    /// neighbouring ports can overlap, so the first match is not good enough.
+    /// </summary>
     public Port? Find(double latitude, double longitude)
     {
+        Port? nearest = null;
+        var nearestKm = double.MaxValue;
         foreach (var port in Ports)
         {
-            if (Geo.DistanceKm(latitude, longitude, port.Latitude, port.Longitude) <= RadiusKm)
+            var km = Geo.DistanceKm(latitude, longitude, port.Latitude, port.Longitude);
+            if (km <= RadiusKm && km < nearestKm)
             {
-                return port;
+                nearest = port;
+                nearestKm = km;
             }
         }
 
-        return null;
+        return nearest;
     }
 }

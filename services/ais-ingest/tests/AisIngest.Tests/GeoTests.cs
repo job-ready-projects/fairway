@@ -28,6 +28,13 @@ public class GeoTests
     public void Port_centre_is_inside_its_own_geofence() =>
         Assert.Equal("SGSIN", PortCatalog.Default.Find(1.2640, 103.8400)?.Locode);
 
+    [Theory]
+    [InlineData(51.9100, 4.4000, "NLSCI")]
+    [InlineData(51.9000, 4.3400, "NLVLA")]
+    [InlineData(51.9050, 4.3750, "NLSCI")]
+    public void Overlapping_geofences_resolve_to_the_nearest_port(double lat, double lon, string expected) =>
+        Assert.Equal(expected, PortCatalog.Default.Find(lat, lon)?.Locode);
+
     [Fact]
     public void Open_sea_is_in_no_port() =>
         Assert.Null(PortCatalog.Default.Find(Fixtures.SeaLat, Fixtures.SeaLon));
