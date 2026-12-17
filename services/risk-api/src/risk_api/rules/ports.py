@@ -1,15 +1,8 @@
-"""High-risk port reference data (UN/LOCODE). Illustrative, not authoritative."""
+"""High-risk ports (UN/LOCODE). The list is reference data in `risk_api/reference`."""
 
-HIGH_RISK_PORTS = frozenset(
-    {
-        "IRBND",  # Bandar Abbas
-        "SYLTK",  # Latakia
-        "KPNAM",  # Nampo
-        "RUNVS",  # Novorossiysk
-        "VEPLC",  # Puerto la Cruz
-        "LYBEN",  # Benghazi
-    }
-)
+from risk_api.reference import load_reference
+
+HIGH_RISK_PORTS = load_reference().high_risk_ports
 
 
 def is_high_risk_port(locode: str) -> bool:

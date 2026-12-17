@@ -2,11 +2,12 @@
 
 Modelled on the port-state-control idea of white, grey and black lists: flags
 whose ships are detained more often than expected land on the grey or black
-list. The lists here are illustrative reference data for Fairway, not a copy of
-any authority's published list.
+list. The lists themselves are reference data in `risk_api/reference`.
 """
 
 from enum import StrEnum
+
+from risk_api.reference import load_reference
 
 
 class FlagList(StrEnum):
@@ -16,18 +17,13 @@ class FlagList(StrEnum):
     UNKNOWN = "unknown"
 
 
-# ISO 3166-1 alpha-2 codes.
-_WHITE = frozenset({"DK", "NO", "GB", "NL", "SG", "JP", "DE", "MH", "LR", "BS", "GR", "MT"})
-_GREY = frozenset({"PA", "BZ", "VC", "KN", "CK", "VU", "PW"})
-_BLACK = frozenset({"CM", "TG", "KM", "MD", "TZ", "SL"})
-
-
 def classify_flag(flag: str) -> FlagList:
     code = flag.strip().upper()
-    if code in _BLACK:
+    ref = load_reference()
+    if code in ref.black_flags:
         return FlagList.BLACK
-    if code in _GREY:
+    if code in ref.grey_flags:
         return FlagList.GREY
-    if code in _WHITE:
+    if code in ref.white_flags:
         return FlagList.WHITE
     return FlagList.UNKNOWN
