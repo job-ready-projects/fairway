@@ -41,8 +41,9 @@ The score is the sum of six factors, capped at 100:
 Bands: low (under 25), medium (25 to 49), high (50 to 74), critical (75 and
 over, or any active sanctions listing).
 
-The rules live in `src/risk_api/rules/` as pure functions of a snapshot and an
-`as_of` date, so the same inputs always give the same score.
+The rules live in `src/risk_api/rules/` as pure functions of a snapshot, an
+`as_of` date and a `ScoringPolicy` (every weight, window and threshold above;
+`DEFAULT_POLICY` is the table), so the same inputs always give the same score.
 
 See `services/ais-ingest/README.md` for the worker.
 
