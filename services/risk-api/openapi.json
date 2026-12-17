@@ -610,6 +610,7 @@
     },
     "/vessels": {
       "get": {
+        "description": "Pagination: the `X-Total-Count` header carries the number of matching vessels.",
         "operationId": "list_vessels_vessels_get",
         "parameters": [
           {
