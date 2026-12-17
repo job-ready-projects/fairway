@@ -15,8 +15,9 @@ so a test run must be hermetic and give the same result every time.
 
 The test suite uses an in-memory SQLite database, created fresh per test. The
 application code uses only SQLAlchemy features that behave the same on both
-engines. A separate CI job runs the same suite against Postgres 16 (to be added
-with the compose file).
+engines. A separate CI job runs the same suite against Postgres 16 by setting
+`FAIRWAY_TEST_DATABASE_URL` (see `.github/workflows/ci.yml` and
+`docker-compose.yml`).
 
 ## Alternatives considered
 

@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  risk-api:
+    name: risk-api (lint, types, tests on SQLite)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/risk-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src tests
+      - run: uv run pytest -q
+
+  risk-api-postgres:
+    name: risk-api (tests on Postgres 16)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fairway
+          POSTGRES_PASSWORD: fairway
+          POSTGRES_DB: fairway_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fairway" --health-interval 2s --health-retries 15
+    env:
+      FAIRWAY_TEST_DATABASE_URL: postgresql+psycopg://fairway:fairway@localhost:5432/fairway_test
+    defaults:
+      run:
+        working-directory: services/risk-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run pytest -q
