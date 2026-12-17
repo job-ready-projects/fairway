@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from risk_api.rules.flags import classify_flag
 from risk_api.rules.ports import HIGH_RISK_PORTS, is_high_risk_port
-from risk_api.schemas import FlagCode, FlagOut, PortOut
+from risk_api.schemas import FlagCode, FlagOut, Locode, PortOut
 
 router = APIRouter(prefix="/reference", tags=["reference"])
 
@@ -18,5 +18,5 @@ def list_high_risk_ports() -> list[str]:
 
 
 @router.get("/ports/{locode}", response_model=PortOut)
-def read_port(locode: str) -> PortOut:
+def read_port(locode: Locode) -> PortOut:
     return PortOut(locode=locode, high_risk=is_high_risk_port(locode))
