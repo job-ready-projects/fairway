@@ -31,3 +31,13 @@ def test_names_with_commas_and_quotes_survive_a_round_trip(client: TestClient) -
     rows = list(csv.reader(client.get("/exports/vessels.csv").text.splitlines()))
     assert len(rows[1]) == 6
     assert rows[1][1] == name
+
+
+def test_formula_like_names_are_neutralised(client: TestClient) -> None:
+    import csv
+
+    names = ['=HYPERLINK("http://evil.example","x")', "+1+1", "-2", "@SUM(A1)", "Plain"]
+    for imo, name in zip((9074729, 9176187, 9321483, 9395044, 9411111), names, strict=True):
+        client.post("/vessels", json={"imo": imo, "name": name, "flag": "NO", "built_year": 2024})
+    rows = list(csv.reader(client.get("/exports/vessels.csv").text.splitlines()))[1:]
+    assert [r[1] for r in rows] == ["'" + n for n in names[:4]] + ["Plain"]
