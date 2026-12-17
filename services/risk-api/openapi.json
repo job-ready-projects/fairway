@@ -395,6 +395,7 @@
         "type": "object"
       },
       "VesselPatch": {
+        "description": "Partial update. A field may be left out, but not set to null.",
         "properties": {
           "built_year": {
             "anyOf": [

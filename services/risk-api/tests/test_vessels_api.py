@@ -75,3 +75,9 @@ def test_history_lists_are_sorted_by_date(client: TestClient, vessel: dict[str, 
 def test_flag_reference_lookup(client: TestClient) -> None:
     assert client.get("/reference/flags/km").json() == {"flag": "KM", "listing": "black"}
     assert client.get("/reference/flags/K1").status_code == 422
+
+
+def test_patch_with_null_field_is_rejected(client: TestClient, vessel: dict[str, object]) -> None:
+    response = client.patch("/vessels/9074729", json={"name": None})
+    assert response.status_code == 422
+    assert client.get("/vessels/9074729").json()["name"] == "Nordic Tern"

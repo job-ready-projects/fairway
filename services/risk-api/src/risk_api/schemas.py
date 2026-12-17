@@ -34,9 +34,20 @@ class VesselIn(BaseModel):
 
 
 class VesselPatch(BaseModel):
+    """Partial update. A field may be left out, but not set to null."""
+
     name: str | None = Field(default=None, min_length=1, max_length=120)
     flag: FlagCode | None = None
     built_year: int | None = Field(default=None, ge=1900, le=2100)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_nulls(cls, data: object) -> object:
+        if isinstance(data, dict):
+            nulls = sorted(k for k, v in data.items() if v is None)
+            if nulls:
+                raise ValueError(f"fields cannot be null: {', '.join(nulls)}")
+        return data
 
 
 class VesselOut(_Out):
