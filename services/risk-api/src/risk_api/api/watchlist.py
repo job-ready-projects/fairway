@@ -6,9 +6,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from risk_api.api.deps import SessionDep
-from risk_api.api.scores import snapshot_of
 from risk_api.models import Vessel, WatchlistEntry
-from risk_api.rules.scoring import RiskBand, score_vessel
+from risk_api.rules.scoring import RiskBand
+from risk_api.services.scoring import score_for
 
 router = APIRouter(prefix="/watchlist", tags=["watchlist"])
 
@@ -46,7 +46,7 @@ def read_watchlist(
     day = as_of or datetime.now(UTC).date()
     rows = []
     for entry in session.scalars(select(WatchlistEntry)):
-        result = score_vessel(snapshot_of(entry.vessel), day)
+        result = score_for(entry.vessel, day)
         rows.append(
             WatchOut(
                 imo=entry.vessel_imo,

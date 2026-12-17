@@ -4,10 +4,9 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from risk_api.api.deps import SessionDep
-from risk_api.api.scores import snapshot_of
 from risk_api.models import Vessel
-from risk_api.rules.scoring import score_vessel
-from risk_api.schemas import FactorOut, RiskScoreOut
+from risk_api.schemas import RiskScoreOut
+from risk_api.services.scoring import score_for, to_response
 
 router = APIRouter(tags=["risk"])
 
@@ -38,14 +37,5 @@ def batch_risk_scores(body: BatchScoreIn, session: SessionDep) -> BatchScoreOut:
         if vessel is None:
             not_found.append(imo)
             continue
-        result = score_vessel(snapshot_of(vessel), day)
-        scores.append(
-            RiskScoreOut(
-                imo=imo,
-                score=result.score,
-                band=result.band,
-                as_of=result.as_of,
-                factors=[FactorOut.model_validate(f) for f in result.factors],
-            )
-        )
+        scores.append(to_response(imo, score_for(vessel, day)))
     return BatchScoreOut(scores=scores, not_found=not_found)
