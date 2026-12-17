@@ -1,13 +1,13 @@
 import csv
 import io
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Query
 from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 
-from risk_api.api.deps import SessionDep
+from risk_api.api.deps import SessionDep, TodayDep
 from risk_api.models import Vessel
 from risk_api.services.scoring import score_for
 
@@ -25,10 +25,11 @@ def neutralise_formula(value: str) -> str:
 @router.get("/vessels.csv", response_class=PlainTextResponse)
 def export_vessels_csv(
     session: SessionDep,
+    today: TodayDep,
     as_of: Annotated[date | None, Query()] = None,
 ) -> PlainTextResponse:
     """Every vessel with its score, one row per vessel, ordered by IMO."""
-    day = as_of or datetime.now(UTC).date()
+    day = as_of or today
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
     writer.writerow(COLUMNS)

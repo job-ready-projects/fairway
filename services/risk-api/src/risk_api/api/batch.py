@@ -1,9 +1,9 @@
-from datetime import UTC, date, datetime
+from datetime import date
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from risk_api.api.deps import SessionDep
+from risk_api.api.deps import SessionDep, TodayDep
 from risk_api.models import Vessel
 from risk_api.schemas import RiskScoreOut
 from risk_api.services.scoring import score_for, to_response
@@ -24,12 +24,12 @@ class BatchScoreOut(BaseModel):
 
 
 @router.post("/risk-scores/batch", response_model=BatchScoreOut)
-def batch_risk_scores(body: BatchScoreIn, session: SessionDep) -> BatchScoreOut:
+def batch_risk_scores(body: BatchScoreIn, session: SessionDep, today: TodayDep) -> BatchScoreOut:
     """Score many vessels in one call. Results keep the order of the request.
 
     Each IMO is scored once, at its first position, however often it is repeated.
     """
-    day = body.as_of or datetime.now(UTC).date()
+    day = body.as_of or today
     scores: list[RiskScoreOut] = []
     not_found: list[int] = []
     for imo in dict.fromkeys(body.imos):
