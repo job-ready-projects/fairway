@@ -23,6 +23,16 @@ public class IngestPipelineTests
     }
 
     [Fact]
+    public async Task Position_not_available_does_not_end_a_port_call()
+    {
+        await _pipeline.ProcessAsync(Json(RtmLat, RtmLon, 0.1, "2026-05-01T10:00:00Z", "a"), default);
+        await _pipeline.ProcessAsync(Json(91, 181, 0.1, "2026-05-01T11:00:00Z", "b"), default);
+
+        Assert.Empty(_sink.Calls);
+        Assert.Equal(1, _pipeline.Stats.Rejected);
+    }
+
+    [Fact]
     public async Task Redelivered_messages_are_skipped()
     {
         var inPort = Json(RtmLat, RtmLon, 0.1, "2026-05-01T10:00:00Z", "a");

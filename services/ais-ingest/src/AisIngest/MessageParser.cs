@@ -32,7 +32,8 @@ public static class MessageParser
             || dto.Lat is null
             || dto.Lon is null
             || dto.Sog is null
-            || dto.Timestamp is null)
+            || dto.Timestamp is null
+            || !IsUsablePosition(dto.Lat.Value, dto.Lon.Value))
         {
             return false;
         }
@@ -47,6 +48,13 @@ public static class MessageParser
             dto.Timestamp.Value);
         return true;
     }
+
+    /// <summary>
+    /// AIS sends latitude 91 and longitude 181 for "position not available".
+    /// Those, and anything else outside the valid range, carry no position.
+    /// </summary>
+    private static bool IsUsablePosition(double lat, double lon) =>
+        lat is >= -90 and <= 90 && lon is >= -180 and <= 180;
 
     private sealed record RawMessage(
         string? MessageId,

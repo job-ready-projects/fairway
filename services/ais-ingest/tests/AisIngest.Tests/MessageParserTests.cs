@@ -17,6 +17,19 @@ public class MessageParserTests
     }
 
     [Theory]
+    [InlineData(91, 4.1)]
+    [InlineData(51.9, 181)]
+    [InlineData(91, 181)]
+    [InlineData(-90.5, 4.1)]
+    [InlineData(51.9, -180.5)]
+    public void Rejects_unavailable_or_out_of_range_positions(double lat, double lon) =>
+        Assert.False(MessageParser.TryParse(Json(lat, lon, 0.1, "2026-05-01T10:00:00Z"), out _));
+
+    [Fact]
+    public void Accepts_positions_on_the_valid_boundary() =>
+        Assert.True(MessageParser.TryParse(Json(-90, 180, 0.1, "2026-05-01T10:00:00Z"), out _));
+
+    [Theory]
     [InlineData("not json")]
     [InlineData("{}")]
     [InlineData("""{"messageId":"m1","mmsi":"244123456","lat":51.9,"lon":4.1,"sog":0.1,"timestamp":"2026-05-01T10:00:00Z"}""")]
