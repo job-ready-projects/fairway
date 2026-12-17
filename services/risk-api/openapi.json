@@ -816,6 +816,61 @@
         ]
       }
     },
+    "/stats/bands": {
+      "get": {
+        "description": "How many vessels fall in each risk band.",
+        "operationId": "band_counts_stats_bands_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Band Counts Stats Bands Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Band Counts",
+        "tags": [
+          "stats"
+        ]
+      }
+    },
     "/vessels": {
       "get": {
         "description": "Pagination: the `X-Total-Count` header carries the number of matching vessels.",

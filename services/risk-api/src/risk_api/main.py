@@ -1,7 +1,16 @@
 from fastapi import FastAPI
 from sqlalchemy import Engine
 
-from risk_api.api import batch, exports, history, reference, scores, vessels, watchlist
+from risk_api.api import (
+    batch,
+    exports,
+    history,
+    reference,
+    scores,
+    stats,
+    vessels,
+    watchlist,
+)
 from risk_api.config import database_url
 from risk_api.db import make_engine, make_session_factory
 
@@ -21,4 +30,5 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     app.include_router(history.router)
     app.include_router(watchlist.router)
     app.include_router(exports.router)
+    app.include_router(stats.router)
     return app
