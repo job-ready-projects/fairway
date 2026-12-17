@@ -99,6 +99,15 @@ def add_port_call(body: PortCallIn, vessel: VesselDep, session: SessionDep) -> P
     return call
 
 
+@router.delete("/{imo}/port-calls/{call_id}", status_code=204)
+def delete_port_call(call_id: int, vessel: VesselDep, session: SessionDep) -> None:
+    """Remove a port call recorded in error."""
+    call = session.get(PortCall, call_id)
+    if call is None:
+        raise HTTPException(status_code=404, detail=f"port call {call_id} not found")
+    session.delete(call)
+
+
 @router.post("/{imo}/sanctions-hits", status_code=201, response_model=SanctionsHitOut)
 def add_sanctions_hit(body: SanctionsHitIn, vessel: VesselDep, session: SessionDep) -> SanctionsHit:
     hit = SanctionsHit(vessel=vessel, **body.model_dump())

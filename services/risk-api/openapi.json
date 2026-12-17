@@ -1148,6 +1148,51 @@
         ]
       }
     },
+    "/vessels/{imo}/port-calls/{call_id}": {
+      "delete": {
+        "description": "Remove a port call recorded in error.",
+        "operationId": "delete_port_call_vessels__imo__port_calls__call_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "title": "Call Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "imo",
+            "required": true,
+            "schema": {
+              "title": "Imo",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Port Call",
+        "tags": [
+          "vessels"
+        ]
+      }
+    },
     "/vessels/{imo}/risk-score": {
       "get": {
         "operationId": "read_risk_score_vessels__imo__risk_score_get",
