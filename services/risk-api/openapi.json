@@ -829,7 +829,7 @@
     },
     "/risk-scores/batch": {
       "post": {
-        "description": "Score many vessels in one call. Results keep the order of the request.",
+        "description": "Score many vessels in one call. Results keep the order of the request.\n\nEach IMO is scored once, at its first position, however often it is repeated.",
         "operationId": "batch_risk_scores_risk_scores_batch_post",
         "requestBody": {
           "content": {
