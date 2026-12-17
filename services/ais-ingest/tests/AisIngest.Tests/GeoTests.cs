@@ -36,6 +36,20 @@ public class GeoTests
         Assert.Equal(expected, PortCatalog.Default.Find(lat, lon)?.Locode);
 
     [Fact]
+    public void Each_port_has_its_own_radius()
+    {
+        var catalog = new PortCatalog([new Port("XXBIG", 0, 0, RadiusKm: 20), new Port("XXSML", 1, 1)]);
+
+        Assert.Equal("XXBIG", catalog.Find(15 / 111.2, 0)?.Locode);
+        Assert.Null(catalog.Find(1 + (6 / 111.2), 1));
+        Assert.Equal(PortCatalog.DefaultRadiusKm, catalog.Ports[1].RadiusKm);
+    }
+
+    [Fact]
+    public void Singapore_anchorages_count_as_in_port() =>
+        Assert.Equal("SGSIN", PortCatalog.Default.Find(1.2640 + (10 / 111.2), 103.8400)?.Locode);
+
+    [Fact]
     public void Open_sea_is_in_no_port() =>
         Assert.Null(PortCatalog.Default.Find(Fixtures.SeaLat, Fixtures.SeaLon));
 }
