@@ -33,6 +33,12 @@ class VesselIn(BaseModel):
     built_year: int = Field(ge=1900, le=2100)
 
 
+class VesselPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    flag: FlagCode | None = None
+    built_year: int | None = Field(default=None, ge=1900, le=2100)
+
+
 class VesselOut(_Out):
     imo: int
     name: str
@@ -103,3 +109,8 @@ class RiskScoreOut(_Out):
     band: RiskBand
     as_of: date
     factors: list[FactorOut]
+
+
+class FlagOut(BaseModel):
+    flag: str
+    listing: str

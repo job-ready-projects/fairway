@@ -14,6 +14,7 @@ from risk_api.schemas import (
     SanctionsHitOut,
     VesselIn,
     VesselOut,
+    VesselPatch,
 )
 
 router = APIRouter(prefix="/vessels", tags=["vessels"])
@@ -44,6 +45,33 @@ def list_vessels(
 @router.get("/{imo}", response_model=VesselOut)
 def read_vessel(vessel: VesselDep) -> Vessel:
     return vessel
+
+
+@router.patch("/{imo}", response_model=VesselOut)
+def update_vessel(body: VesselPatch, vessel: VesselDep) -> Vessel:
+    for key, value in body.model_dump(exclude_unset=True).items():
+        setattr(vessel, key, value)
+    return vessel
+
+
+@router.delete("/{imo}", status_code=204)
+def delete_vessel(vessel: VesselDep, session: SessionDep) -> None:
+    session.delete(vessel)
+
+
+@router.get("/{imo}/detentions", response_model=list[DetentionOut])
+def list_detentions(vessel: VesselDep) -> list[Detention]:
+    return sorted(vessel.detentions, key=lambda d: d.detained_on)
+
+
+@router.get("/{imo}/port-calls", response_model=list[PortCallOut])
+def list_port_calls(vessel: VesselDep) -> list[PortCall]:
+    return sorted(vessel.port_calls, key=lambda c: c.arrived_on)
+
+
+@router.get("/{imo}/sanctions-hits", response_model=list[SanctionsHitOut])
+def list_sanctions_hits(vessel: VesselDep) -> list[SanctionsHit]:
+    return sorted(vessel.sanctions_hits, key=lambda h: h.listed_on)
 
 
 @router.post("/{imo}/detentions", status_code=201, response_model=DetentionOut)

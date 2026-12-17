@@ -48,3 +48,30 @@ def test_add_detention_to_unknown_vessel_is_404(client: TestClient) -> None:
         json={"detained_on": "2026-01-01", "port": "NLRTM", "reason": "fire safety"},
     )
     assert response.status_code == 404
+
+
+def test_patch_vessel_updates_only_given_fields(
+    client: TestClient, vessel: dict[str, object]
+) -> None:
+    body = client.patch("/vessels/9074729", json={"flag": "pa"}).json()
+    assert body == {**VESSEL, "flag": "PA"}
+
+
+def test_delete_vessel_removes_it_and_its_history(
+    client: TestClient, vessel: dict[str, object]
+) -> None:
+    client.post("/vessels/9074729/port-calls", json={"port": "NLRTM", "arrived_on": "2026-05-01"})
+    assert client.delete("/vessels/9074729").status_code == 204
+    assert client.get("/vessels/9074729").status_code == 404
+
+
+def test_history_lists_are_sorted_by_date(client: TestClient, vessel: dict[str, object]) -> None:
+    for day in ("2026-05-03", "2026-05-01", "2026-05-02"):
+        client.post("/vessels/9074729/port-calls", json={"port": "NLRTM", "arrived_on": day})
+    days = [c["arrived_on"] for c in client.get("/vessels/9074729/port-calls").json()]
+    assert days == ["2026-05-01", "2026-05-02", "2026-05-03"]
+
+
+def test_flag_reference_lookup(client: TestClient) -> None:
+    assert client.get("/reference/flags/km").json() == {"flag": "KM", "listing": "black"}
+    assert client.get("/reference/flags/K1").status_code == 422
