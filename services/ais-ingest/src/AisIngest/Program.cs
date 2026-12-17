@@ -5,6 +5,7 @@ var builder = Host.CreateApplicationBuilder(args);
 var riskApiUrl = builder.Configuration["RiskApi:BaseUrl"] ?? "http://localhost:8000/";
 var inputPath = builder.Configuration["Input:Path"] ?? "messages.jsonl";
 
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(PortCatalog.Default);
 builder.Services.AddSingleton<PortCallDetector>();
 builder.Services.AddSingleton<IngestPipeline>();

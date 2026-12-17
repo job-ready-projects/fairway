@@ -13,7 +13,7 @@ public sealed class IngestStats
 /// Parse, detect, record. One instance per worker; not thread-safe.
 /// Queues deliver at least once, so a message id seen recently is skipped.
 /// </summary>
-public sealed class IngestPipeline(PortCallDetector detector, IPortCallSink sink)
+public sealed class IngestPipeline(PortCallDetector detector, IPortCallSink sink, TimeProvider time)
 {
     public const int SeenIdCapacity = 10_000;
 
@@ -25,7 +25,7 @@ public sealed class IngestPipeline(PortCallDetector detector, IPortCallSink sink
     public async Task ProcessAsync(string raw, CancellationToken cancellationToken)
     {
         Stats.Received++;
-        Stats.LastMessageAt = DateTimeOffset.UtcNow;
+        Stats.LastMessageAt = time.GetUtcNow();
         if (!MessageParser.TryParse(raw, out var message) || message is null)
         {
             Stats.Rejected++;

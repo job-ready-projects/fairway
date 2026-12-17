@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Time.Testing;
 using static AisIngest.Tests.Fixtures;
 
 namespace AisIngest.Tests;
@@ -5,9 +6,22 @@ namespace AisIngest.Tests;
 public class IngestPipelineTests
 {
     private readonly RecordingSink _sink = new();
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 5, 1, 12, 0, 0, TimeSpan.Zero));
     private readonly IngestPipeline _pipeline;
 
-    public IngestPipelineTests() => _pipeline = new(new PortCallDetector(PortCatalog.Default), _sink);
+    public IngestPipelineTests() => _pipeline = new(new PortCallDetector(PortCatalog.Default), _sink, _time);
+
+    [Fact]
+    public async Task Last_message_time_comes_from_the_injected_clock()
+    {
+        Assert.Null(_pipeline.Stats.LastMessageAt);
+        await _pipeline.ProcessAsync("garbage", default);
+        Assert.Equal(_time.GetUtcNow(), _pipeline.Stats.LastMessageAt);
+
+        _time.Advance(TimeSpan.FromMinutes(5));
+        await _pipeline.ProcessAsync("garbage", default);
+        Assert.Equal(new DateTimeOffset(2026, 5, 1, 12, 5, 0, TimeSpan.Zero), _pipeline.Stats.LastMessageAt);
+    }
 
     [Fact]
     public async Task Records_finished_port_calls_and_counts_rejects()
