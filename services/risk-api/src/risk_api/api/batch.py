@@ -11,9 +11,11 @@ from risk_api.schemas import FactorOut, RiskScoreOut
 
 router = APIRouter(tags=["risk"])
 
+MAX_BATCH = 100
+
 
 class BatchScoreIn(BaseModel):
-    imos: list[int] = Field(min_length=1)
+    imos: list[int] = Field(min_length=1, max_length=MAX_BATCH)
     as_of: date | None = None
 
 
