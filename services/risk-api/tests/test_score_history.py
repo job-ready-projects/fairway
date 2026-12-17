@@ -47,3 +47,10 @@ def test_history_across_year_end(client: TestClient, vessel: dict[str, object]) 
         "/vessels/9074729/risk-score/history", params={"start": "2025-11-01", "end": "2026-01-31"}
     ).json()
     assert [p["as_of"] for p in points] == ["2025-11-30", "2025-12-31", "2026-01-31"]
+
+
+def test_start_after_end_is_rejected(client: TestClient, vessel: dict[str, object]) -> None:
+    response = client.get(
+        "/vessels/9074729/risk-score/history", params={"start": "2026-06-01", "end": "2026-01-01"}
+    )
+    assert response.status_code == 422

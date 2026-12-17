@@ -43,6 +43,8 @@ def read_risk_score_history(
     end: Annotated[date, Query(description="Last day of the period (inclusive)")],
 ) -> list[ScorePoint]:
     """The vessel's score at each month end in the period, oldest first."""
+    if start > end:
+        raise HTTPException(status_code=422, detail="start is after end")
     months = (end.year - start.year) * 12 + end.month - start.month + 1
     if months > MAX_MONTHS:
         raise HTTPException(status_code=422, detail=f"period longer than {MAX_MONTHS} months")
