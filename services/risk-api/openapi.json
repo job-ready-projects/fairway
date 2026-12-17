@@ -310,8 +310,6 @@
             "title": "Delisted On"
           },
           "list_name": {
-            "maxLength": 80,
-            "minLength": 1,
             "title": "List Name",
             "type": "string"
           },

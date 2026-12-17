@@ -89,8 +89,22 @@ class PortCallOut(_Out):
     departed_on: date | None
 
 
+KNOWN_SANCTIONS_LISTS = ("OFAC SDN", "EU", "UK OFSI", "UN")
+
+
+def _known_list(value: str) -> str:
+    if value not in KNOWN_SANCTIONS_LISTS:
+        raise ValueError(
+            f"unknown sanctions list; expected one of {', '.join(KNOWN_SANCTIONS_LISTS)}"
+        )
+    return value
+
+
+SanctionsList = Annotated[str, AfterValidator(_known_list)]
+
+
 class SanctionsHitIn(BaseModel):
-    list_name: str = Field(min_length=1, max_length=80)
+    list_name: SanctionsList
     listed_on: date
     delisted_on: date | None = None
 
