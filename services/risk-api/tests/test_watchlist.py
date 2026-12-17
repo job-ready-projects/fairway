@@ -27,3 +27,9 @@ def test_unwatch(client: TestClient, vessel: dict[str, object]) -> None:
     assert client.delete("/watchlist/9074729").status_code == 204
     assert client.get("/watchlist").json() == []
     assert client.delete("/watchlist/9074729").status_code == 404
+
+
+def test_watching_twice_conflicts(client: TestClient, vessel: dict[str, object]) -> None:
+    assert client.post("/watchlist", json={"imo": 9074729, "note": "first"}).status_code == 201
+    assert client.post("/watchlist", json={"imo": 9074729, "note": "second"}).status_code == 409
+    assert [r["note"] for r in client.get("/watchlist").json()] == ["first"]

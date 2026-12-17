@@ -30,6 +30,8 @@ class WatchOut(BaseModel):
 def watch_vessel(body: WatchIn, session: SessionDep) -> dict[str, int]:
     if session.get(Vessel, body.imo) is None:
         raise HTTPException(status_code=404, detail=f"vessel {body.imo} not found")
+    if session.get(WatchlistEntry, body.imo) is not None:
+        raise HTTPException(status_code=409, detail=f"vessel {body.imo} is already watched")
     session.add(WatchlistEntry(vessel_imo=body.imo, note=body.note))
     session.flush()
     return {"imo": body.imo}
