@@ -1,0 +1,39 @@
+# Fairway
+
+Vessel risk scoring for a fictional maritime risk-intelligence team.
+
+| Service | Stack | What it does |
+|---|---|---|
+| `services/risk-api` | Python 3.12+, FastAPI, SQLAlchemy 2, Postgres | Stores vessels and their history; scores a vessel from flag state, age, detentions, port calls and sanctions hits |
+| `services/ais-ingest` | .NET 8 worker | Reads AIS messages from a queue and writes port-call records (not built yet) |
+
+Reference data (flag lists, high-risk ports) is illustrative, not a copy of any
+authority's published list.
+
+## risk-api
+
+```bash
+cd services/risk-api
+uv sync
+uv run pytest            # in-memory SQLite, no services needed
+uv run ruff check . && uv run mypy src tests
+FAIRWAY_DATABASE_URL=postgresql+psycopg://... uv run uvicorn --factory risk_api.main:create_app
+```
+
+The score is the sum of five factors, capped at 100:
+
+| Factor | Points |
+|---|---|
+| Flag state | white 0, grey 12, unknown 15, black 25 |
+| Age | under 5 years 0, 5 to 14: 5, 15 to 24: 12, 25 and over: 20 |
+| Detentions, last 36 months | 10 each, at most 25 |
+| High-risk port calls, last 12 months | 3 each, at most 15 |
+| Active sanctions listing | 40 |
+
+Bands: low (under 25), medium (25 to 49), high (50 to 74), critical (75 and
+over, or any active sanctions listing).
+
+The rules live in `src/risk_api/rules/` as pure functions of a snapshot and an
+`as_of` date, so the same inputs always give the same score.
+
+Decisions are recorded in `docs/adr/`.
