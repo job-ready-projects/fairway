@@ -20,7 +20,8 @@ class ScorePoint(BaseModel):
 
 
 def month_end(year: int, month: int) -> date:
-    return date(year, month + 1, 1) - timedelta(days=1)
+    first_of_next = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
+    return first_of_next - timedelta(days=1)
 
 
 def month_ends(start: date, end: date) -> list[date]:
