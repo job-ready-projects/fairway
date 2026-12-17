@@ -29,6 +29,28 @@ public class MessageParserTests
     public void Accepts_positions_on_the_valid_boundary() =>
         Assert.True(MessageParser.TryParse(Json(-90, 180, 0.1, "2026-05-01T10:00:00Z"), out _));
 
+    [Fact]
+    public void Rejects_oversized_payloads_even_if_valid_json()
+    {
+        var padding = new string('x', MessageParser.MaxMessageBytes);
+        var raw = Json(RtmLat, RtmLon, 0.1, "2026-05-01T10:00:00Z").TrimEnd('}') + $$""","note":"{{padding}}"}""";
+
+        Assert.False(MessageParser.TryParse(raw, out _));
+    }
+
+    [Theory]
+    [InlineData("24412345")]
+    [InlineData("2441234567")]
+    [InlineData("24412345X")]
+    [InlineData("２４４１２３４５６")]
+    [InlineData("244 12345")]
+    public void Rejects_malformed_mmsi(string mmsi)
+    {
+        var raw = Json(RtmLat, RtmLon, 0.1, "2026-05-01T10:00:00Z").Replace("244123456", mmsi, StringComparison.Ordinal);
+
+        Assert.False(MessageParser.TryParse(raw, out _));
+    }
+
     [Theory]
     [InlineData("not json")]
     [InlineData("{}")]
