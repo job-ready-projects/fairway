@@ -57,3 +57,19 @@ def test_score_before_listing_date_ignores_the_hit(
 
 def test_risk_score_for_unknown_vessel_is_404(client: TestClient) -> None:
     assert client.get("/vessels/9321483/risk-score").status_code == 404
+
+
+def test_include_zero_false_drops_empty_factors(client: TestClient) -> None:
+    client.post(
+        "/vessels", json={"imo": 9321483, "name": "Moroni Star", "flag": "KM", "built_year": 2024}
+    )
+    body = client.get(
+        "/vessels/9321483/risk-score", params={**AS_OF, "include_zero": "false"}
+    ).json()
+    assert [f["name"] for f in body["factors"]] == ["flag_state"]
+    assert body["score"] == 25
+
+
+def test_include_zero_defaults_to_true(client: TestClient, vessel: dict[str, object]) -> None:
+    body = client.get("/vessels/9074729/risk-score", params=AS_OF).json()
+    assert len(body["factors"]) == 5

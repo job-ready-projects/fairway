@@ -28,6 +28,9 @@ def read_risk_score(
     as_of: Annotated[
         date | None, Query(description="Score as of this date. Defaults to today (UTC).")
     ] = None,
+    include_zero: Annotated[
+        bool, Query(description="Include factors that contributed no points.")
+    ] = True,
 ) -> RiskScoreOut:
     day = as_of or datetime.now(UTC).date()
     result = score_vessel(snapshot_of(vessel), day)
@@ -36,5 +39,7 @@ def read_risk_score(
         score=result.score,
         band=result.band,
         as_of=result.as_of,
-        factors=[FactorOut.model_validate(f) for f in result.factors],
+        factors=[
+            FactorOut.model_validate(f) for f in result.factors if include_zero or f.points > 0
+        ],
     )
