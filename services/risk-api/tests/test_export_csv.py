@@ -21,3 +21,13 @@ def test_export_lists_every_vessel_with_its_score(
 
 def test_export_of_empty_fleet_has_only_a_header(client: TestClient) -> None:
     assert client.get("/exports/vessels.csv").text == "imo,name,flag,built_year,score,band\r\n"
+
+
+def test_names_with_commas_and_quotes_survive_a_round_trip(client: TestClient) -> None:
+    import csv
+
+    name = 'Star, "Big" One'
+    client.post("/vessels", json={"imo": 9074729, "name": name, "flag": "NO", "built_year": 2024})
+    rows = list(csv.reader(client.get("/exports/vessels.csv").text.splitlines()))
+    assert len(rows[1]) == 6
+    assert rows[1][1] == name
