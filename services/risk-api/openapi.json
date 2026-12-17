@@ -231,6 +231,24 @@
         "title": "PortCallOut",
         "type": "object"
       },
+      "PortOut": {
+        "properties": {
+          "high_risk": {
+            "title": "High Risk",
+            "type": "boolean"
+          },
+          "locode": {
+            "title": "Locode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locode",
+          "high_risk"
+        ],
+        "title": "PortOut",
+        "type": "object"
+      },
       "RiskBand": {
         "enum": [
           "low",
@@ -561,6 +579,73 @@
           }
         },
         "summary": "Read Flag",
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/reference/ports/high-risk": {
+      "get": {
+        "operationId": "list_high_risk_ports_reference_ports_high_risk_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response List High Risk Ports Reference Ports High Risk Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List High Risk Ports",
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/reference/ports/{locode}": {
+      "get": {
+        "operationId": "read_port_reference_ports__locode__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locode",
+            "required": true,
+            "schema": {
+              "title": "Locode",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Port",
         "tags": [
           "reference"
         ]

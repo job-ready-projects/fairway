@@ -125,3 +125,8 @@ class RiskScoreOut(_Out):
 class FlagOut(BaseModel):
     flag: str
     listing: str
+
+
+class PortOut(BaseModel):
+    locode: str
+    high_risk: bool
