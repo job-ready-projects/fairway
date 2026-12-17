@@ -24,8 +24,12 @@ FAIRWAY_TEST_DATABASE_URL=postgresql+psycopg://fairway:fairway@localhost:5432/fa
 
 # after changing an endpoint or schema, refresh the committed spec (a test checks it)
 uv run python scripts/export_openapi.py
-FAIRWAY_DATABASE_URL=postgresql+psycopg://... uv run uvicorn --factory risk_api.main:create_app
+FAIRWAY_DATABASE_URL=postgresql+psycopg://... FAIRWAY_API_KEY=... \
+  uv run uvicorn --factory risk_api.main:create_app
 ```
+
+Reads are open. Every write (POST, PATCH, DELETE) needs the `X-API-Key` header
+to match `FAIRWAY_API_KEY`; if that variable is unset, writes return 503.
 
 The score is the sum of six factors, capped at 100:
 
