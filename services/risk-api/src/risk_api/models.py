@@ -59,3 +59,12 @@ class SanctionsHit(Base):
     delisted_on: Mapped[date | None]
 
     vessel: Mapped[Vessel] = relationship(back_populates="sanctions_hits")
+
+
+class WatchlistEntry(Base):
+    __tablename__ = "watchlist"
+
+    vessel_imo: Mapped[int] = mapped_column(ForeignKey("vessels.imo"), primary_key=True)
+    note: Mapped[str] = mapped_column(String(500), default="")
+
+    vessel: Mapped[Vessel] = relationship()
