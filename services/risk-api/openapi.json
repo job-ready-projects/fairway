@@ -631,6 +631,26 @@
             }
           },
           {
+            "description": "Case-insensitive substring",
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive substring",
+              "title": "Name"
+            }
+          },
+          {
             "in": "query",
             "name": "limit",
             "required": false,

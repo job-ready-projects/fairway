@@ -33,12 +33,17 @@ def create_vessel(body: VesselIn, session: SessionDep) -> Vessel:
 def list_vessels(
     session: SessionDep,
     flag: Annotated[str | None, Query(min_length=2, max_length=2)] = None,
+    name: Annotated[
+        str | None, Query(min_length=2, max_length=120, description="Case-insensitive substring")
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[Vessel]:
     query = select(Vessel).order_by(Vessel.imo).limit(limit).offset(offset)
     if flag is not None:
         query = query.where(Vessel.flag == flag.upper())
+    if name is not None:
+        query = query.where(Vessel.name.ilike(f"%{name}%"))
     return list(session.scalars(query))
 
 
