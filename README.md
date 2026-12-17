@@ -17,6 +17,13 @@ cd services/risk-api
 uv sync
 uv run pytest            # in-memory SQLite, no services needed
 uv run ruff check . && uv run mypy src tests
+
+# the same suite on Postgres 16
+docker compose up -d postgres
+FAIRWAY_TEST_DATABASE_URL=postgresql+psycopg://fairway:fairway@localhost:5432/fairway_test uv run pytest
+
+# after changing an endpoint or schema, refresh the committed spec (a test checks it)
+uv run python scripts/export_openapi.py
 FAIRWAY_DATABASE_URL=postgresql+psycopg://... uv run uvicorn --factory risk_api.main:create_app
 ```
 
