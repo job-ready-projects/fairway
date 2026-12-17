@@ -111,7 +111,7 @@ def add_port_call(body: PortCallIn, vessel: VesselDep, session: SessionDep) -> P
 def delete_port_call(call_id: int, vessel: VesselDep, session: SessionDep) -> None:
     """Remove a port call recorded in error."""
     call = session.get(PortCall, call_id)
-    if call is None:
+    if call is None or call.vessel_imo != vessel.imo:
         raise HTTPException(status_code=404, detail=f"port call {call_id} not found")
     session.delete(call)
 

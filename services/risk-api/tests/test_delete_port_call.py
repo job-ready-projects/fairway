@@ -23,3 +23,19 @@ def test_deleting_a_port_call_lowers_the_score(
     assert client.get("/vessels/9074729/risk-score", params=params).json()["score"] == 3
     client.delete(f"/vessels/9074729/port-calls/{call['id']}")
     assert client.get("/vessels/9074729/risk-score", params=params).json()["score"] == 0
+
+
+def test_cannot_delete_another_vessels_port_call(
+    client: TestClient, vessel: dict[str, object]
+) -> None:
+    client.post(
+        "/vessels", json={"imo": 9321483, "name": "Moroni Star", "flag": "KM", "built_year": 1998}
+    )
+    other = client.post(
+        "/vessels/9321483/port-calls", json={"port": "IRBND", "arrived_on": "2026-05-01"}
+    ).json()
+
+    response = client.delete(f"/vessels/9074729/port-calls/{other['id']}")
+
+    assert response.status_code == 404
+    assert [c["id"] for c in client.get("/vessels/9321483/port-calls").json()] == [other["id"]]
