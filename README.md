@@ -27,7 +27,7 @@ uv run python scripts/export_openapi.py
 FAIRWAY_DATABASE_URL=postgresql+psycopg://... uv run uvicorn --factory risk_api.main:create_app
 ```
 
-The score is the sum of five factors, capped at 100:
+The score is the sum of six factors, capped at 100:
 
 | Factor | Points |
 |---|---|
@@ -35,6 +35,7 @@ The score is the sum of five factors, capped at 100:
 | Age | under 5 years 0, 5 to 14: 5, 15 to 24: 12, 25 and over: 20 |
 | Detentions, last 36 months | 10 each, at most 25 |
 | High-risk port calls, last 12 months | 3 each, at most 15 |
+| Flag changes, last 24 months | 10 if 2 or more ("flag hopping") |
 | Active sanctions listing | 40 |
 
 Bands: low (under 25), medium (25 to 49), high (50 to 74), critical (75 and

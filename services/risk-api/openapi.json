@@ -132,6 +132,59 @@
         "title": "FactorOut",
         "type": "object"
       },
+      "FlagChangeIn": {
+        "properties": {
+          "changed_on": {
+            "format": "date",
+            "title": "Changed On",
+            "type": "string"
+          },
+          "from_flag": {
+            "title": "From Flag",
+            "type": "string"
+          },
+          "to_flag": {
+            "title": "To Flag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "changed_on",
+          "from_flag",
+          "to_flag"
+        ],
+        "title": "FlagChangeIn",
+        "type": "object"
+      },
+      "FlagChangeOut": {
+        "properties": {
+          "changed_on": {
+            "format": "date",
+            "title": "Changed On",
+            "type": "string"
+          },
+          "from_flag": {
+            "title": "From Flag",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "to_flag": {
+            "title": "To Flag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "changed_on",
+          "from_flag",
+          "to_flag"
+        ],
+        "title": "FlagChangeOut",
+        "type": "object"
+      },
       "FlagOut": {
         "properties": {
           "flag": {
@@ -1225,6 +1278,103 @@
           }
         },
         "summary": "Add Detention",
+        "tags": [
+          "vessels"
+        ]
+      }
+    },
+    "/vessels/{imo}/flag-changes": {
+      "get": {
+        "operationId": "list_flag_changes_vessels__imo__flag_changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "imo",
+            "required": true,
+            "schema": {
+              "title": "Imo",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FlagChangeOut"
+                  },
+                  "title": "Response List Flag Changes Vessels  Imo  Flag Changes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Flag Changes",
+        "tags": [
+          "vessels"
+        ]
+      },
+      "post": {
+        "description": "Record a re-flagging. Does not change the vessel's current flag.",
+        "operationId": "add_flag_change_vessels__imo__flag_changes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "imo",
+            "required": true,
+            "schema": {
+              "title": "Imo",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlagChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlagChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Flag Change",
         "tags": [
           "vessels"
         ]

@@ -23,6 +23,9 @@ class Vessel(Base):
     sanctions_hits: Mapped[list["SanctionsHit"]] = relationship(
         back_populates="vessel", cascade="all, delete-orphan"
     )
+    flag_changes: Mapped[list["FlagChange"]] = relationship(
+        back_populates="vessel", cascade="all, delete-orphan"
+    )
 
 
 class Detention(Base):
@@ -59,6 +62,18 @@ class SanctionsHit(Base):
     delisted_on: Mapped[date | None]
 
     vessel: Mapped[Vessel] = relationship(back_populates="sanctions_hits")
+
+
+class FlagChange(Base):
+    __tablename__ = "flag_changes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vessel_imo: Mapped[int] = mapped_column(ForeignKey("vessels.imo"), index=True)
+    changed_on: Mapped[date]
+    from_flag: Mapped[str] = mapped_column(String(2))
+    to_flag: Mapped[str] = mapped_column(String(2))
+
+    vessel: Mapped[Vessel] = relationship(back_populates="flag_changes")
 
 
 class WatchlistEntry(Base):

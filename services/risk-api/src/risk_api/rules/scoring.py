@@ -15,6 +15,7 @@ from risk_api.rules.ports import is_high_risk_port
 
 DETENTION_WINDOW = timedelta(days=3 * 365)
 PORT_CALL_WINDOW = timedelta(days=365)
+FLAG_CHANGE_WINDOW = timedelta(days=2 * 365)
 
 FLAG_POINTS = {
     FlagList.WHITE: 0,
@@ -27,6 +28,8 @@ DETENTION_CAP = 25
 POINTS_PER_HIGH_RISK_CALL = 3
 PORT_CALL_CAP = 15
 SANCTIONS_POINTS = 40
+FLAG_HOPPING_CHANGES = 2
+FLAG_HOPPING_POINTS = 10
 MAX_SCORE = 100
 
 
@@ -57,6 +60,7 @@ class VesselSnapshot:
     detention_dates: tuple[date, ...] = ()
     port_calls: tuple[tuple[str, date], ...] = ()  # (UN/LOCODE, arrival date)
     sanctions: tuple[SanctionsRecord, ...] = ()
+    flag_change_dates: tuple[date, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -118,6 +122,14 @@ def sanctions_factor(sanctions: tuple[SanctionsRecord, ...], as_of: date) -> Fac
     return Factor("sanctions", points, f"{active} active sanctions listing(s)")
 
 
+def flag_change_factor(flag_change_dates: tuple[date, ...], as_of: date) -> Factor:
+    """Re-flagging repeatedly in a short time ("flag hopping") is a known evasion pattern."""
+    cutoff = as_of - FLAG_CHANGE_WINDOW
+    recent = sum(1 for d in flag_change_dates if d >= cutoff)
+    points = FLAG_HOPPING_POINTS if recent >= FLAG_HOPPING_CHANGES else 0
+    return Factor("flag_changes", points, f"{recent} flag change(s) in the last 24 months")
+
+
 def band_for(score: int, *, sanctioned: bool) -> RiskBand:
     """An active sanctions listing is always critical, whatever the total."""
     if sanctioned or score >= 75:
@@ -136,6 +148,7 @@ def score_vessel(vessel: VesselSnapshot, as_of: date) -> RiskScore:
         age_factor(vessel.built_year, as_of),
         detention_factor(vessel.detention_dates, as_of),
         port_call_factor(vessel.port_calls, as_of),
+        flag_change_factor(vessel.flag_change_dates, as_of),
         sanctions,
     )
     total = min(MAX_SCORE, sum(f.points for f in factors))

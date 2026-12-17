@@ -4,10 +4,12 @@ from fastapi import APIRouter, HTTPException, Query, Response
 from sqlalchemy import func, select
 
 from risk_api.api.deps import SessionDep, VesselDep
-from risk_api.models import Detention, PortCall, SanctionsHit, Vessel
+from risk_api.models import Detention, FlagChange, PortCall, SanctionsHit, Vessel
 from risk_api.schemas import (
     DetentionIn,
     DetentionOut,
+    FlagChangeIn,
+    FlagChangeOut,
     PortCallIn,
     PortCallOut,
     SanctionsHitIn,
@@ -114,3 +116,17 @@ def add_sanctions_hit(body: SanctionsHitIn, vessel: VesselDep, session: SessionD
     session.add(hit)
     session.flush()
     return hit
+
+
+@router.get("/{imo}/flag-changes", response_model=list[FlagChangeOut])
+def list_flag_changes(vessel: VesselDep) -> list[FlagChange]:
+    return sorted(vessel.flag_changes, key=lambda c: c.changed_on)
+
+
+@router.post("/{imo}/flag-changes", status_code=201, response_model=FlagChangeOut)
+def add_flag_change(body: FlagChangeIn, vessel: VesselDep, session: SessionDep) -> FlagChange:
+    """Record a re-flagging. Does not change the vessel's current flag."""
+    change = FlagChange(vessel=vessel, **body.model_dump())
+    session.add(change)
+    session.flush()
+    return change

@@ -122,6 +122,19 @@ class SanctionsHitOut(_Out):
     delisted_on: date | None
 
 
+class FlagChangeIn(BaseModel):
+    changed_on: date
+    from_flag: FlagCode
+    to_flag: FlagCode
+
+
+class FlagChangeOut(_Out):
+    id: int
+    changed_on: date
+    from_flag: str
+    to_flag: str
+
+
 class FactorOut(_Out):
     name: str
     points: int

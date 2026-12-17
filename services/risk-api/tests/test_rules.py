@@ -110,6 +110,7 @@ def test_clean_modern_vessel_scores_zero() -> None:
         "age",
         "detentions",
         "port_calls",
+        "flag_changes",
         "sanctions",
     ]
 
@@ -134,3 +135,11 @@ def test_score_is_capped_at_100() -> None:
     result = score_vessel(vessel, AS_OF)
     assert sum(f.points for f in result.factors) == 125
     assert result.score == 100
+
+
+def test_two_flag_changes_in_24_months_is_flag_hopping() -> None:
+    from risk_api.rules.scoring import flag_change_factor
+
+    assert flag_change_factor((date(2025, 9, 1),), AS_OF).points == 0
+    assert flag_change_factor((date(2025, 9, 1), date(2026, 2, 1)), AS_OF).points == 10
+    assert flag_change_factor((date(2023, 1, 1), date(2026, 2, 1)), AS_OF).points == 0

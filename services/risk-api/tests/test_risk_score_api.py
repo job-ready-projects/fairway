@@ -9,7 +9,7 @@ def test_clean_vessel_scores_low(client: TestClient, vessel: dict[str, object]) 
     assert body["score"] == 0
     assert body["band"] == "low"
     assert body["as_of"] == "2026-06-30"
-    assert len(body["factors"]) == 5
+    assert len(body["factors"]) == 6
 
 
 def test_history_raises_the_score(client: TestClient) -> None:
@@ -30,6 +30,7 @@ def test_history_raises_the_score(client: TestClient) -> None:
         "age": 20,
         "detentions": 10,
         "port_calls": 3,
+        "flag_changes": 0,
         "sanctions": 0,
     }
     assert body["score"] == 58
@@ -72,4 +73,4 @@ def test_include_zero_false_drops_empty_factors(client: TestClient) -> None:
 
 def test_include_zero_defaults_to_true(client: TestClient, vessel: dict[str, object]) -> None:
     body = client.get("/vessels/9074729/risk-score", params=AS_OF).json()
-    assert len(body["factors"]) == 5
+    assert len(body["factors"]) == 6

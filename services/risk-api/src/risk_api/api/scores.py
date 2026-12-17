@@ -19,6 +19,7 @@ def snapshot_of(vessel: Vessel) -> VesselSnapshot:
         detention_dates=tuple(d.detained_on for d in vessel.detentions),
         port_calls=tuple((c.port, c.arrived_on) for c in vessel.port_calls),
         sanctions=tuple(SanctionsRecord(h.listed_on, h.delisted_on) for h in vessel.sanctions_hits),
+        flag_change_dates=tuple(c.changed_on for c in vessel.flag_changes),
     )
 
 
