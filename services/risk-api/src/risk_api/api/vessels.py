@@ -1,0 +1,70 @@
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query
+from sqlalchemy import select
+
+from risk_api.api.deps import SessionDep, VesselDep
+from risk_api.models import Detention, PortCall, SanctionsHit, Vessel
+from risk_api.schemas import (
+    DetentionIn,
+    DetentionOut,
+    PortCallIn,
+    PortCallOut,
+    SanctionsHitIn,
+    SanctionsHitOut,
+    VesselIn,
+    VesselOut,
+)
+
+router = APIRouter(prefix="/vessels", tags=["vessels"])
+
+
+@router.post("", status_code=201, response_model=VesselOut)
+def create_vessel(body: VesselIn, session: SessionDep) -> Vessel:
+    if session.get(Vessel, body.imo) is not None:
+        raise HTTPException(status_code=409, detail=f"vessel {body.imo} already exists")
+    vessel = Vessel(**body.model_dump())
+    session.add(vessel)
+    return vessel
+
+
+@router.get("", response_model=list[VesselOut])
+def list_vessels(
+    session: SessionDep,
+    flag: Annotated[str | None, Query(min_length=2, max_length=2)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[Vessel]:
+    query = select(Vessel).order_by(Vessel.imo).limit(limit).offset(offset)
+    if flag is not None:
+        query = query.where(Vessel.flag == flag.upper())
+    return list(session.scalars(query))
+
+
+@router.get("/{imo}", response_model=VesselOut)
+def read_vessel(vessel: VesselDep) -> Vessel:
+    return vessel
+
+
+@router.post("/{imo}/detentions", status_code=201, response_model=DetentionOut)
+def add_detention(body: DetentionIn, vessel: VesselDep, session: SessionDep) -> Detention:
+    detention = Detention(vessel=vessel, **body.model_dump())
+    session.add(detention)
+    session.flush()
+    return detention
+
+
+@router.post("/{imo}/port-calls", status_code=201, response_model=PortCallOut)
+def add_port_call(body: PortCallIn, vessel: VesselDep, session: SessionDep) -> PortCall:
+    call = PortCall(vessel=vessel, **body.model_dump())
+    session.add(call)
+    session.flush()
+    return call
+
+
+@router.post("/{imo}/sanctions-hits", status_code=201, response_model=SanctionsHitOut)
+def add_sanctions_hit(body: SanctionsHitIn, vessel: VesselDep, session: SessionDep) -> SanctionsHit:
+    hit = SanctionsHit(vessel=vessel, **body.model_dump())
+    session.add(hit)
+    session.flush()
+    return hit
