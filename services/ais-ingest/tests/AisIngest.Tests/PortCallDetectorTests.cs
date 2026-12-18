@@ -19,6 +19,25 @@ public class PortCallDetectorTests
     }
 
     [Fact]
+    public void Returning_to_the_same_port_is_a_second_port_call()
+    {
+        var calls = new[]
+        {
+            _detector.Process(Msg(RtmLat, RtmLon, 0.1, "2026-05-01T10:00:00Z")),
+            _detector.Process(Msg(SeaLat, SeaLon, 12, "2026-05-03T10:00:00Z")),
+            _detector.Process(Msg(RtmLat, RtmLon, 0.2, "2026-05-10T10:00:00Z")),
+            _detector.Process(Msg(SeaLat, SeaLon, 12, "2026-05-12T10:00:00Z")),
+        }.OfType<PortCall>().ToList();
+
+        Assert.Equal(
+            [
+                new PortCall(Imo, "NLRTM", new DateOnly(2026, 5, 1), new DateOnly(2026, 5, 3)),
+                new PortCall(Imo, "NLRTM", new DateOnly(2026, 5, 10), new DateOnly(2026, 5, 12)),
+            ],
+            calls);
+    }
+
+    [Fact]
     public void Passing_through_a_port_area_at_speed_is_not_a_port_call()
     {
         _detector.Process(Msg(RtmLat, RtmLon, 9.5, "2026-05-01T10:00:00Z"));

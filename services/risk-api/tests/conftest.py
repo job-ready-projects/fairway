@@ -21,13 +21,17 @@ def _make_engine() -> Engine:
     )
 
 
+TEST_API_KEY = "test-api-key"
+
+
 @pytest.fixture
 def client() -> Iterator[TestClient]:
-    """A fresh, empty database per test."""
+    """A fresh, empty database per test. Requests carry a valid API key."""
     engine = _make_engine()
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
-    with TestClient(create_app(engine)) as test_client:
+    app = create_app(engine, api_key=TEST_API_KEY)
+    with TestClient(app, headers={"X-API-Key": TEST_API_KEY}) as test_client:
         yield test_client
     Base.metadata.drop_all(engine)
     engine.dispose()

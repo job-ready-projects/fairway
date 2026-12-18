@@ -5,8 +5,8 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from risk_api.api.deps import VesselDep
-from risk_api.api.scores import snapshot_of
 from risk_api.rules.scoring import RiskBand, score_vessel
+from risk_api.services.scoring import snapshot_of
 
 router = APIRouter(prefix="/vessels", tags=["risk"])
 

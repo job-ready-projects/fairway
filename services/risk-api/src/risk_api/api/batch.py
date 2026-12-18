@@ -1,13 +1,12 @@
-from datetime import UTC, date, datetime
+from datetime import date
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from risk_api.api.deps import SessionDep
-from risk_api.api.scores import snapshot_of
+from risk_api.api.deps import SessionDep, TodayDep
 from risk_api.models import Vessel
-from risk_api.rules.scoring import score_vessel
-from risk_api.schemas import FactorOut, RiskScoreOut
+from risk_api.schemas import RiskScoreOut
+from risk_api.services.scoring import score_for, to_response
 
 router = APIRouter(tags=["risk"])
 
@@ -25,12 +24,12 @@ class BatchScoreOut(BaseModel):
 
 
 @router.post("/risk-scores/batch", response_model=BatchScoreOut)
-def batch_risk_scores(body: BatchScoreIn, session: SessionDep) -> BatchScoreOut:
+def batch_risk_scores(body: BatchScoreIn, session: SessionDep, today: TodayDep) -> BatchScoreOut:
     """Score many vessels in one call. Results keep the order of the request.
 
     Each IMO is scored once, at its first position, however often it is repeated.
     """
-    day = body.as_of or datetime.now(UTC).date()
+    day = body.as_of or today
     scores: list[RiskScoreOut] = []
     not_found: list[int] = []
     for imo in dict.fromkeys(body.imos):
@@ -38,14 +37,5 @@ def batch_risk_scores(body: BatchScoreIn, session: SessionDep) -> BatchScoreOut:
         if vessel is None:
             not_found.append(imo)
             continue
-        result = score_vessel(snapshot_of(vessel), day)
-        scores.append(
-            RiskScoreOut(
-                imo=imo,
-                score=result.score,
-                band=result.band,
-                as_of=result.as_of,
-                factors=[FactorOut.model_validate(f) for f in result.factors],
-            )
-        )
+        scores.append(to_response(imo, score_for(vessel, day)))
     return BatchScoreOut(scores=scores, not_found=not_found)

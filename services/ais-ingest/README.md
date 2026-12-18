@@ -20,7 +20,8 @@ Message format (one JSON object per line or queue message):
 
 ```bash
 dotnet test
-dotnet run --project src/AisIngest -- --Input:Path=messages.jsonl --RiskApi:BaseUrl=http://localhost:8000/
+dotnet run --project src/AisIngest -- --Input:Path=messages.jsonl \
+  --RiskApi:BaseUrl=http://localhost:8000/ --RiskApi:ApiKey=<same as FAIRWAY_API_KEY>
 ```
 
 Port positions in `PortCatalog` are illustrative.

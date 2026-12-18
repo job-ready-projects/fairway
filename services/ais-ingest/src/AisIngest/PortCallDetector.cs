@@ -21,12 +21,11 @@ public sealed class PortCallDetector(PortCatalog catalog)
         if (state.CurrentPort is not null && port?.Locode != state.CurrentPort)
         {
             finished = new PortCall(message.Imo, state.CurrentPort, state.ArrivedOn, day);
-            state = state with { CurrentPort = null, LastPort = state.CurrentPort };
+            state = state with { CurrentPort = null };
         }
 
         if (state.CurrentPort is null
             && port is not null
-            && port.Locode != state.LastPort
             && message.SpeedKnots < MooredSpeedKnots)
         {
             state = state with { CurrentPort = port.Locode, ArrivedOn = day };
@@ -36,5 +35,5 @@ public sealed class PortCallDetector(PortCatalog catalog)
         return finished;
     }
 
-    private sealed record VesselState(string? CurrentPort = null, DateOnly ArrivedOn = default, string? LastPort = null);
+    private sealed record VesselState(string? CurrentPort = null, DateOnly ArrivedOn = default);
 }

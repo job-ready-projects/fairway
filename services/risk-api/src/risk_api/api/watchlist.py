@@ -1,14 +1,14 @@
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from risk_api.api.deps import SessionDep
-from risk_api.api.scores import snapshot_of
+from risk_api.api.deps import SessionDep, TodayDep
 from risk_api.models import Vessel, WatchlistEntry
-from risk_api.rules.scoring import RiskBand, score_vessel
+from risk_api.rules.scoring import RiskBand
+from risk_api.services.scoring import score_for
 
 router = APIRouter(prefix="/watchlist", tags=["watchlist"])
 
@@ -40,13 +40,14 @@ def watch_vessel(body: WatchIn, session: SessionDep) -> dict[str, int]:
 @router.get("", response_model=list[WatchOut])
 def read_watchlist(
     session: SessionDep,
+    today: TodayDep,
     as_of: Annotated[date | None, Query()] = None,
 ) -> list[WatchOut]:
     """Watched vessels with their current score, highest risk first."""
-    day = as_of or datetime.now(UTC).date()
+    day = as_of or today
     rows = []
     for entry in session.scalars(select(WatchlistEntry)):
-        result = score_vessel(snapshot_of(entry.vessel), day)
+        result = score_for(entry.vessel, day)
         rows.append(
             WatchOut(
                 imo=entry.vessel_imo,

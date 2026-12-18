@@ -635,6 +635,13 @@
         "title": "WatchOut",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      }
     }
   },
   "info": {
@@ -688,6 +695,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Export Vessels Csv",
         "tags": [
           "exports"
@@ -713,6 +725,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Healthz",
         "tags": [
           "ops"
@@ -755,6 +772,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Read Flag",
         "tags": [
           "reference"
@@ -780,6 +802,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "List High Risk Ports",
         "tags": [
           "reference"
@@ -822,6 +849,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Read Port",
         "tags": [
           "reference"
@@ -864,6 +896,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Batch Risk Scores",
         "tags": [
           "risk"
@@ -919,6 +956,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Band Counts",
         "tags": [
           "stats"
@@ -1018,6 +1060,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "List Vessels",
         "tags": [
           "vessels"
@@ -1057,6 +1104,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Create Vessel",
         "tags": [
           "vessels"
@@ -1092,6 +1144,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Delete Vessel",
         "tags": [
           "vessels"
@@ -1132,6 +1189,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Read Vessel",
         "tags": [
           "vessels"
@@ -1182,6 +1244,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Update Vessel",
         "tags": [
           "vessels"
@@ -1228,6 +1295,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "List Detentions",
         "tags": [
           "vessels"
@@ -1278,6 +1350,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Add Detention",
         "tags": [
           "vessels"
@@ -1324,6 +1401,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "List Flag Changes",
         "tags": [
           "vessels"
@@ -1375,6 +1457,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Add Flag Change",
         "tags": [
           "vessels"
@@ -1421,6 +1508,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "List Port Calls",
         "tags": [
           "vessels"
@@ -1471,6 +1563,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Add Port Call",
         "tags": [
           "vessels"
@@ -1516,6 +1613,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Delete Port Call",
         "tags": [
           "vessels"
@@ -1589,6 +1691,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Read Risk Score",
         "tags": [
           "risk"
@@ -1660,6 +1767,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Read Risk Score History",
         "tags": [
           "risk"
@@ -1706,6 +1818,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "List Sanctions Hits",
         "tags": [
           "vessels"
@@ -1756,6 +1873,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Add Sanctions Hit",
         "tags": [
           "vessels"
@@ -1811,6 +1933,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Read Watchlist",
         "tags": [
           "watchlist"
@@ -1854,6 +1981,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Watch Vessel",
         "tags": [
           "watchlist"
@@ -1889,6 +2021,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
         "summary": "Unwatch Vessel",
         "tags": [
           "watchlist"

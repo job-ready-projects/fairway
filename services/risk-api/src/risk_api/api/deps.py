@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from datetime import UTC, date, datetime
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
@@ -13,6 +14,14 @@ def get_session(request: Request) -> Iterator[Session]:
 
 
 SessionDep = Annotated[Session, Depends(get_session)]
+
+
+def get_today() -> date:
+    """Today's date in UTC. Endpoints use this, never the clock directly, so tests can pin it."""
+    return datetime.now(UTC).date()
+
+
+TodayDep = Annotated[date, Depends(get_today)]
 
 
 def get_vessel(imo: int, session: SessionDep) -> Vessel:

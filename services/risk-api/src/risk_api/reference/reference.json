@@ -1,0 +1,9 @@
+{
+  "_note": "Illustrative reference data for Fairway, not a copy of any authority's published list.",
+  "flag_lists": {
+    "white": ["BS", "DE", "DK", "GB", "GR", "JP", "LR", "MH", "MT", "NL", "NO", "SG"],
+    "grey": ["BZ", "CK", "KN", "PA", "PW", "VC", "VU"],
+    "black": ["CM", "KM", "MD", "SL", "TG", "TZ"]
+  },
+  "high_risk_ports": ["IRBND", "KPNAM", "LYBEN", "RUNVS", "SYLTK", "VEPLC"]
+}
