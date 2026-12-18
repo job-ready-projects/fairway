@@ -19,6 +19,7 @@
             "items": {
               "type": "integer"
             },
+            "maxItems": 100,
             "minItems": 1,
             "title": "Imos",
             "type": "array"
@@ -829,7 +830,7 @@
     },
     "/risk-scores/batch": {
       "post": {
-        "description": "Score many vessels in one call. Results keep the order of the request.",
+        "description": "Score many vessels in one call. Results keep the order of the request.\n\nEach IMO is scored once, at its first position, however often it is repeated.",
         "operationId": "batch_risk_scores_risk_scores_batch_post",
         "requestBody": {
           "content": {
@@ -871,7 +872,7 @@
     },
     "/stats/bands": {
       "get": {
-        "description": "How many vessels fall in each risk band.",
+        "description": "How many vessels fall in each risk band. Every band is present, lowest first.",
         "operationId": "band_counts_stats_bands_get",
         "parameters": [
           {

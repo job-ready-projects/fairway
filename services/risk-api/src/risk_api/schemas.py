@@ -92,12 +92,17 @@ class PortCallOut(_Out):
 KNOWN_SANCTIONS_LISTS = ("OFAC SDN", "EU", "UK OFSI", "UN")
 
 
+_CANONICAL_LISTS = {name.casefold(): name for name in KNOWN_SANCTIONS_LISTS}
+
+
 def _known_list(value: str) -> str:
-    if value not in KNOWN_SANCTIONS_LISTS:
+    """Match list names case-insensitively and store the canonical spelling."""
+    canonical = _CANONICAL_LISTS.get(" ".join(value.split()).casefold())
+    if canonical is None:
         raise ValueError(
             f"unknown sanctions list; expected one of {', '.join(KNOWN_SANCTIONS_LISTS)}"
         )
-    return value
+    return canonical
 
 
 SanctionsList = Annotated[str, AfterValidator(_known_list)]

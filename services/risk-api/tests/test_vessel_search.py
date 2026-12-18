@@ -26,3 +26,16 @@ def test_name_and_flag_filters_combine(client: TestClient) -> None:
 
 def test_search_term_must_have_two_characters(client: TestClient) -> None:
     assert client.get("/vessels", params={"name": "s"}).status_code == 422
+
+
+def test_percent_and_underscore_are_matched_literally(client: TestClient) -> None:
+    _add(client, 9074729, "Sea_Wolf")
+    _add(client, 9321483, "SeaXWolf")
+    _add(client, 9176187, "100% Reliable")
+
+    def names(term: str) -> list[str]:
+        return [v["name"] for v in client.get("/vessels", params={"name": term}).json()]
+
+    assert names("a_w") == ["Sea_Wolf"]
+    assert names("0%") == ["100% Reliable"]
+    assert names("%%") == []

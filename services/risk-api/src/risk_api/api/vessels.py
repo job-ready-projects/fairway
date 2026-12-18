@@ -22,6 +22,11 @@ from risk_api.schemas import (
 router = APIRouter(prefix="/vessels", tags=["vessels"])
 
 
+def escape_like(text: str) -> str:
+    """Make LIKE treat % and _ in user input as literal characters."""
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 @router.post("", status_code=201, response_model=VesselOut)
 def create_vessel(body: VesselIn, session: SessionDep) -> Vessel:
     if session.get(Vessel, body.imo) is not None:
@@ -43,13 +48,14 @@ def list_vessels(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[Vessel]:
     """Pagination: the `X-Total-Count` header carries the number of matching vessels."""
-    query = select(Vessel).order_by(Vessel.imo).limit(limit).offset(offset)
-    total = session.scalar(select(func.count()).select_from(Vessel))
-    response.headers["X-Total-Count"] = str(total)
+    conditions = []
     if flag is not None:
-        query = query.where(Vessel.flag == flag.upper())
+        conditions.append(Vessel.flag == flag.upper())
     if name is not None:
-        query = query.where(Vessel.name.ilike(f"%{name}%"))
+        conditions.append(Vessel.name.ilike(f"%{escape_like(name)}%", escape="\\"))
+    total = session.scalar(select(func.count()).select_from(Vessel).where(*conditions))
+    response.headers["X-Total-Count"] = str(total)
+    query = select(Vessel).where(*conditions).order_by(Vessel.imo).limit(limit).offset(offset)
     return list(session.scalars(query))
 
 
@@ -105,7 +111,7 @@ def add_port_call(body: PortCallIn, vessel: VesselDep, session: SessionDep) -> P
 def delete_port_call(call_id: int, vessel: VesselDep, session: SessionDep) -> None:
     """Remove a port call recorded in error."""
     call = session.get(PortCall, call_id)
-    if call is None:
+    if call is None or call.vessel_imo != vessel.imo:
         raise HTTPException(status_code=404, detail=f"port call {call_id} not found")
     session.delete(call)
 

@@ -143,3 +143,11 @@ def test_two_flag_changes_in_24_months_is_flag_hopping() -> None:
     assert flag_change_factor((date(2025, 9, 1),), AS_OF).points == 0
     assert flag_change_factor((date(2025, 9, 1), date(2026, 2, 1)), AS_OF).points == 10
     assert flag_change_factor((date(2023, 1, 1), date(2026, 2, 1)), AS_OF).points == 0
+
+
+def test_flag_changes_after_as_of_do_not_count() -> None:
+    from risk_api.rules.scoring import flag_change_factor
+
+    later = (date(2026, 8, 1), date(2026, 9, 1))
+    assert flag_change_factor(later, AS_OF).points == 0
+    assert flag_change_factor((date(2026, 1, 1), *later), AS_OF).points == 0
